@@ -139,6 +139,8 @@ def parse_args():
     parser.add_argument('--num-workers', type=int, default=0)
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--save-dir',
+                        help='Save attention-model checkpoints here.')
     parser.add_argument('--output',
                         default='./loso_results.csv',
                         help='CSV path for per-subject accuracies.')
@@ -149,7 +151,7 @@ def build_dataset(family, args):
     common = {
         'root_path': args.data_path,
         'chunk_size': 128,
-        'num_baseline': 1,
+        'num_baseline': 3,
         'baseline_chunk_size': 128,
         'label_transform': transforms.Compose([
             transforms.Select(args.label),
@@ -326,6 +328,16 @@ def main():
                 else:
                     run_epoch(model, train_loader, model_name, device,
                               criterion, optimizer)
+            saved = ('proposed', 'eegnet_attention', 'eegnet_dann')
+            if args.save_dir and model_name in saved:
+                Path(args.save_dir).mkdir(parents=True, exist_ok=True)
+                name = (f'{model_name}_{args.protocol}_{args.label}_'
+                        f'w{args.weight_domain}_seed{args.seed}_{subject}')
+                torch.save(
+                    {'model': model_name, 'subject': str(subject),
+                     'label': args.label, 'protocol': args.protocol,
+                     'state': model.state_dict()},
+                    Path(args.save_dir) / f'{name}.pt')
             _, accuracy, (probabilities, targets) = run_epoch(
                 model, test_loader, model_name, device, criterion,
                 collect=True)

@@ -7,67 +7,11 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import stats
 
+from model_view import model_tab
+from signals import signals_tab
+from theme import BLUE, DARK_TEXT, LIGHT_TEXT, PINK, TEAL, apply, style
+
 HERE = Path(__file__).parent
-ACCENT, GREY = '#3B3FA8', '#9AA5B4'
-DARK_ACCENT = '#8B91FF'
-DARK_TEXT = '#E6EDF3'
-DARK_GRID = '#2C3440'
-DARK_CSS = '''
-<style>
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
-[data-testid="stToolbar"], [data-testid="stDecoration"] {
-    background: #0E141B !important;
-    color: #E6EDF3 !important;
-}
-[data-testid="stSidebar"] { background: #151D27 !important; }
-[data-testid="stSidebar"] * { color: #E6EDF3 !important; }
-[data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"],
-[data-testid="stMetricLabel"], [data-testid="stMetricValue"],
-[data-testid="stMetricDelta"], .stMarkdown, .stCaption, label, p, span, li {
-    color: #E6EDF3;
-}
-[data-testid="stCaptionContainer"] p, .stCaption { color: #A9B6C4 !important; }
-[data-testid="stDataFrame"], [data-testid="stDataFrame"] div,
-[data-testid="stTable"], [data-testid="stTable"] th,
-[data-testid="stTable"] td {
-    background: #151D27 !important;
-    color: #E6EDF3 !important;
-    border-color: #263241 !important;
-}
-[data-testid="stDataFrame"] th, [data-testid="stTable"] th { color: #A9B6C4 !important; }
-div[data-baseweb="select"] > div, div[data-baseweb="input"] > div,
-input, textarea {
-    background: #1B2531 !important;
-    color: #E6EDF3 !important;
-    border-color: #334155 !important;
-}
-[data-baseweb="select"] span, [data-baseweb="select"] div { color: #E6EDF3 !important; }
-ul[data-baseweb="menu"], li[data-baseweb="menu-item"] {
-    background: #1B2531 !important;
-    color: #E6EDF3 !important;
-}
-button[kind="secondary"], button[kind="primary"],
-[data-testid="stDownloadButton"] button,
-[data-testid="stFileUploaderDropzone"],
-[data-testid="stFileUploader"] button {
-    background: #1B2531 !important;
-    color: #E6EDF3 !important;
-    border: 1px solid #334155 !important;
-}
-[data-testid="stFileUploaderDropzone"] * { color: #A9B6C4 !important; }
-[data-testid="stTabs"] button[role="tab"] { color: #9AA5B4 !important; }
-[data-testid="stTabs"] button[aria-selected="true"] {
-    color: #E6EDF3 !important;
-    border-color: #8B91FF !important;
-}
-[data-testid="stAlert"] {
-    background: #1B2531 !important;
-    color: #E6EDF3 !important;
-    border-color: #334155 !important;
-}
-hr { border-color: #263241 !important; }
-</style>
-'''
 NAMES = {'eegnet': 'EEGNet', 'deepconvnet': 'DeepConvNet',
          'conformer': 'Conformer', 'proposed': 'EEGNet-Attention-DANN',
          'eegnet_attention': 'EEGNet + Attention',
@@ -100,36 +44,24 @@ def read_results(files):
     return unique
 
 
-def style(fig, height, dark=False):
-    fig.update_layout(height=height, showlegend=False,
-                      margin=dict(l=0, r=10, t=10, b=0),
-                      paper_bgcolor='rgba(0,0,0,0)',
-                      plot_bgcolor='rgba(0,0,0,0)',
-                      font=dict(color=DARK_TEXT if dark else '#17202B'),
-                      hoverlabel=dict(bgcolor='#1B2531' if dark else 'white',
-                                      font_color=DARK_TEXT if dark else '#17202B'))
-    grid = DARK_GRID if dark else '#E3E7ED'
-    fig.update_xaxes(gridcolor=grid, zerolinecolor=grid)
-    fig.update_yaxes(gridcolor=grid, zerolinecolor=grid)
-    return fig
+def palette_color(model):
+    return BLUE if model.split(' (')[0] in OURS else TEAL
 
 
 def strip_plot(wide, title, dark=False):
-    accent = DARK_ACCENT if dark else ACCENT
     order = wide.mean().sort_values().index
     fig = go.Figure()
     for model in order:
-        color = accent if model.split(' (')[0] in OURS else GREY
         values = wide[model].dropna()
         fig.add_box(x=values, name=model, boxpoints='all', pointpos=0,
                     jitter=0.5, fillcolor='rgba(0,0,0,0)',
                     line=dict(color='rgba(0,0,0,0)'),
-                    marker=dict(color=color, size=6, opacity=0.55),
+                    marker=dict(color=palette_color(model), size=6,
+                                opacity=0.65),
                     text=values.index, hoveron='points')
         fig.add_scatter(x=[values.mean()], y=[model], mode='markers',
                         marker=dict(symbol='line-ns-open', size=22,
-                                    color=DARK_TEXT if dark else '#17202B',
-                                    line_width=3),
+                                    color=PINK if dark else BLUE, line_width=3),
                         hovertemplate='Mean %{x:.3f}<extra></extra>')
     fig.update_xaxes(title=title)
     return style(fig, 90 + 46 * len(order), dark)
@@ -216,7 +148,6 @@ def results_tab(data, dark):
 
 
 def efficiency_tab(wide, dark):
-    accent = DARK_ACCENT if dark else ACCENT
     payload = json.loads((HERE / 'benchmarks.json').read_text())
     bench = pd.DataFrame(payload['models'])
     x_name = st.radio('Cost measure', ['Latency (ms per batch)', 'Parameters',
@@ -230,8 +161,8 @@ def efficiency_tab(wide, dark):
         fig = go.Figure(go.Scatter(
             x=plot[column], y=plot['score'], text=plot['model'],
             mode='markers+text', textposition='top center',
-            marker=dict(size=11, color=[accent if m in OURS else GREY
-                                        for m in plot['model']])))
+            marker=dict(size=11, color=[palette_color(m)
+                                       for m in plot['model']])))
         fig.update_yaxes(title='Mean of selected metric')
         fig.update_xaxes(title=x_name, type='log')
         st.plotly_chart(style(fig, 420, dark), width='stretch')
@@ -239,8 +170,7 @@ def efficiency_tab(wide, dark):
         plot = bench.sort_values(column, ascending=False)
         fig = go.Figure(go.Bar(
             x=plot[column], y=plot['model'], orientation='h',
-            marker_color=[accent if m in OURS else GREY
-                          for m in plot['model']]))
+            marker_color=[palette_color(m) for m in plot['model']]))
         fig.update_xaxes(title=f'{x_name}, log scale', type='log')
         st.plotly_chart(style(fig, 360, dark), width='stretch')
     show(bench[['model', 'params', 'gflops', 'ms_per_batch']].rename(
@@ -253,15 +183,15 @@ def efficiency_tab(wide, dark):
 
 
 def method_tab(dark):
-    node_border = '#6E7E91' if dark else '#9AA5B4'
-    font_color = DARK_TEXT if dark else '#17202B'
+    node_border = '#3A3450' if dark else PINK
+    font_color = DARK_TEXT if dark else LIGHT_TEXT
     st.graphviz_chart(f'''digraph {{ rankdir=LR;
         node [shape=box, color="{node_border}", fontcolor="{font_color}",
-        fontname="sans-serif"];
+        fontname="Didot"];
         "EEG window\\n32 x 128" -> "EEGNet\\n4 steps x 16"
         -> "Temporal\\nattention" -> "Emotion\\nclassifier";
         "Temporal\\nattention" -> "Domain classifier\\n(gradient reversal)"
-        [style=dashed]; }}''')
+        [color="{TEAL}", fontcolor="{font_color}", style=dashed]; }}''')
     st.markdown('''
 **Strict:** the held-out subject is never used in training. DANN models are
 not run.
@@ -276,19 +206,23 @@ without adversarial training.''')
 def main():
     st.set_page_config(page_title='NeuroAffect', layout='wide')
     dark = st.sidebar.toggle('Dark mode', value=False, key='dark_mode')
-    if dark:
-        st.markdown(DARK_CSS, unsafe_allow_html=True)
+    apply(dark)
     st.title('NeuroAffect')
     st.write('Cross-subject EEG emotion recognition on DEAP, evaluated one '
              'held-out subject at a time.')
     files = st.sidebar.file_uploader('Result CSV files', type='csv',
                                      accept_multiple_files=True)
     data = read_results(files)
-    results, efficiency, method = st.tabs(['Results', 'Efficiency', 'Method'])
+    results, efficiency, signals, analysis, method = st.tabs(
+        ['Results', 'Efficiency', 'Signals', 'Model analysis', 'Method'])
     with results:
         wide = results_tab(data, dark)
     with efficiency:
         efficiency_tab(wide, dark)
+    with signals:
+        signals_tab(dark)
+    with analysis:
+        model_tab(dark)
     with method:
         method_tab(dark)
 

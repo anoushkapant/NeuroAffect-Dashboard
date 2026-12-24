@@ -18,12 +18,13 @@ EEG emotion models often degrade on unseen subjects because of inter-subject var
 
 ## Dashboard
 
-`dashboard/app.py` is a four-page Streamlit app:
+`dashboard/app.py` is a five-tab Streamlit app with a Didot/serif theme, the `#FFD8FF` / `#2EC4B6` / `#4361EE` palette, and a sidebar dark-mode toggle:
 
-- **Overview** - affect gauges, circumplex plot, and selected-model snapshot
-- **Model Comparison** - efficiency frontier, radar profile, ranked table
-- **Architecture** - forward path, training path, parameter waterfall, ablation matrix
-- **Synthetic Benchmarks** - cost charts, raw table, CSV download
+- **Results** - upload `eval_loso.py` CSVs; per-subject strip plots, summary with 95% CIs, paired Wilcoxon/Holm comparisons, CSV download
+- **Efficiency** - cost charts from `dashboard/benchmarks.json`, optionally scored by selected results
+- **Signals** - DEAP sensor-level topomaps, 3D scalp, spectrogram, and spectrum; includes a clearly labelled synthetic test signal
+- **Model analysis** - upload a checkpoint from `--save-dir`; prediction trace, electrode saliency, band-removal effect, temporal attention
+- **Method** - strict vs transductive vs BatchNorm control, architecture diagram
 
 Run locally:
 
@@ -34,9 +35,9 @@ pip install -r requirements.txt
 streamlit run dashboard/app.py
 ```
 
-For Streamlit Cloud, use repository `anoushkapant/NeuroAffect-Dashboard`, branch `main`, main file `dashboard/app.py`. Root `requirements.txt` pins `streamlit==1.67.0`, `plotly==7.1.0`, and `numpy>=1.24`. GitHub Pages serves static files only and cannot run this Streamlit app.
+For Streamlit Cloud, use repository `anoushkapant/NeuroAffect-Dashboard`, branch `main`, main file `dashboard/app.py`. Root `requirements.txt` includes `streamlit==1.67.0`, `plotly==7.1.0`, `numpy>=1.24`, `scipy>=1.10`, `mne>=1.6`, and `torch>=2.0`. GitHub Pages serves static files only and cannot run this Streamlit app.
 
-Emotion, confidence, and subject values in the dashboard are illustrative; no live inference is connected. Cost figures come from synthetic forward-pass benchmarks.
+Cost figures come from synthetic forward-pass benchmarks; no placeholder accuracy numbers are shown.
 
 ## Synthetic CPU Benchmarks
 
@@ -60,8 +61,11 @@ The proposed model adds 2,340 parameters over EEGNet (1,744 -> 4,084) while keep
 DEAP data is not included in this repository. Download it from `https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html` and arrange it as `data_preprocessed_python/s01.dat` ... `s32.dat`.
 
 ```bash
-python eval_loso.py --data-path ./data_preprocessed_python --protocol transductive --output ./loso_results.csv
+python eval_loso.py --data-path ./data_preprocessed_python --protocol transductive \
+  --output ./loso_results.csv --save-dir ./checkpoints
 ```
+
+The evaluator subtracts the 3 s pre-video baseline and can save `proposed`, `eegnet_attention`, and `eegnet_dann` checkpoints for the dashboard's Model analysis tab.
 
 Synthetic smoke tests of the pipeline completed end-to-end, but their chance-level accuracies are not meaningful; real DEAP results are pending the dataset.
 
@@ -78,8 +82,12 @@ All 6 model tests pass, covering forward shape, ablation switches, domain predic
 - `torcheeg/models/domain_adaption/` - `EEGNetAttentionDANN` implementation and exports
 - `test/models/domain_adaption/` - model unit tests
 - `eval_loso.py` - LOSO evaluator, baselines, ablations, metric export
-- `dashboard/app.py` - Streamlit dashboard
+- `dashboard/app.py` - Streamlit dashboard entry point
+- `dashboard/theme.py` - palette, Didot typography, dark/light CSS, Plotly styling
+- `dashboard/signals.py` - DEAP sensor-level signal views
+- `dashboard/model_view.py` - checkpoint analysis (saliency, bands, attention)
 - `dashboard/benchmarks.json` - synthetic CPU benchmark measurements
+- `dashboard/.streamlit/config.toml` - Streamlit theme defaults
 - `docs/source/torcheeg.models.rst` - domain adaptation model docs section
 
 ## Credits

@@ -2,3 +2,5 @@ streamlit==1.67.0
 plotly==7.1.0
 numpy>=1.24
 scipy>=1.10
+mne>=1.6
+torch>=2.0

@@ -1,0 +1,10 @@
+[theme]
+base = "light"
+primaryColor = "#4361EE"
+backgroundColor = "#FFF9FF"
+secondaryBackgroundColor = "#FFF0FF"
+textColor = "#2B2440"
+borderColor = "#FFD8FF"
+baseRadius = "small"
+font = "Didot, 'Bodoni Moda':https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600&display=swap, 'Bodoni MT', serif"
+headingFont = "Didot, 'Bodoni Moda':https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600&display=swap, 'Bodoni MT', serif"
