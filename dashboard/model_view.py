@@ -10,7 +10,6 @@ import plotly.graph_objects as go
 import streamlit as st
 import torch
 from scipy import signal
-
 from signals import BANDS, BASE, CHANNELS, FS, topomap
 from theme import BLUE, DARK_BLUE, PINK, style
 
