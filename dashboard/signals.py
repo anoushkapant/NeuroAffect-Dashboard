@@ -8,8 +8,8 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import signal
 from scipy.interpolate import RBFInterpolator
-
-from theme import BLUE, DARK_BLUE, DARK_TEXT, FONT, LIGHT_TEXT, PINK, TEAL, style
+from theme import (BLUE, DARK_BLUE, DARK_TEXT, FONT, LIGHT_TEXT, PINK, TEAL,
+                   style)
 
 FS, BASE = 128, 3 * 128
 CHANNELS = ('Fp1 AF3 F3 F7 FC5 FC1 C3 T7 CP5 CP1 P3 P7 PO3 O1 Oz Pz Fp2 AF4 '

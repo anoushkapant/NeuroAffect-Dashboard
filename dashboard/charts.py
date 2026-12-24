@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-
-from theme import BLUE, DARK_BLUE, DARK_GRID, DARK_TEXT, FONT, LIGHT_GRID, LIGHT_TEXT, PINK, TEAL, style
+from theme import (BLUE, DARK_BLUE, DARK_GRID, DARK_TEXT, FONT, LIGHT_GRID,
+                   LIGHT_TEXT, PINK, TEAL, style)
 
 
 def slope_and_heatmap(data, dark=True):
