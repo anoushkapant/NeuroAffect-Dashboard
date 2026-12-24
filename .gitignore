@@ -66,5 +66,6 @@ coverage.json
 .venv/
 loso_cache/
 loso_results.csv
-datasets/
-model_selection/
+# Only the root-level data folders, not the torcheeg packages
+/datasets/
+/model_selection/

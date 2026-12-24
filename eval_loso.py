@@ -95,6 +95,7 @@ MODEL_SPECS = {
 }
 
 
+DANN_MODELS = {'proposed', 'eegnet_dann'}
 SEQUENCE_MODELS = {'gru', 'lstm', 'vanilla_transformer'}
 
 
@@ -112,6 +113,15 @@ def parse_args():
                         default=list(MODEL_SPECS),
                         choices=list(MODEL_SPECS),
                         help='Models to evaluate.')
+    parser.add_argument('--protocol',
+                        required=True,
+                        choices=['strict', 'transductive'],
+                        help='strict: the held-out subject is never used in '
+                        'training. transductive: DANN models train on its '
+                        'unlabelled EEG.')
+    parser.add_argument('--label',
+                        default='valence',
+                        choices=['valence', 'arousal'])
     parser.add_argument('--epochs', type=int, default=50)
     parser.add_argument('--batch-size', type=int, default=64)
     parser.add_argument('--lr', type=float, default=1e-3)
@@ -119,8 +129,9 @@ def parse_args():
     parser.add_argument('--weight-domain',
                         type=float,
                         default=1.0,
-                        help='Weight of the adversarial domain loss. The '
-                        'held-out subject is used as unlabeled target data.')
+                        help='Weight of the adversarial domain loss (transductive '
+                        'only). 0 keeps the target BatchNorm exposure without '
+                        'adversarial gradients (control).')
     parser.add_argument('--folds',
                         type=int,
                         default=None,
@@ -141,7 +152,7 @@ def build_dataset(family, args):
         'num_baseline': 1,
         'baseline_chunk_size': 128,
         'label_transform': transforms.Compose([
-            transforms.Select('valence'),
+            transforms.Select(args.label),
             transforms.Binary(5.0)
         ]),
         'num_worker': args.num_workers,
@@ -150,8 +161,11 @@ def build_dataset(family, args):
     if family == 'waveform':
         return DEAPDataset(
             io_path=str(Path(args.cache_path) / 'waveform'),
-            online_transform=transforms.Compose(
-                [transforms.To2d(), transforms.ToTensor()]),
+            online_transform=transforms.Compose([
+                transforms.BaselineCorrection(),
+                transforms.To2d(),
+                transforms.ToTensor()
+            ]),
             **common)
     locations = get_locations(DEAPDataset.channels, DEAPDataset.grid)
     return DEAPDataset(
@@ -257,6 +271,13 @@ def run_dann_epoch(model, loader, target_loader, model_name, device, criterion,
 
 def main():
     args = parse_args()
+    if args.protocol == 'strict':
+        dann = [m for m in args.models if m in DANN_MODELS]
+        args.models = [m for m in args.models if m not in DANN_MODELS]
+        if dann:
+            print(f'strict protocol: skipping DANN models {dann}')
+        if not args.models:
+            raise SystemExit('No models left to run under strict protocol.')
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     Path(args.cache_path).mkdir(parents=True, exist_ok=True)
@@ -310,21 +331,29 @@ def main():
                 collect=True)
             metrics = {
                 'accuracy': accuracy_score(targets, probabilities > 0.5),
-                'precision': precision_score(targets,
-                                             probabilities > 0.5,
-                                             zero_division=0),
-                'recall': recall_score(targets,
-                                       probabilities > 0.5,
-                                       zero_division=0),
-                'f1': f1_score(targets,
-                               probabilities > 0.5,
-                               zero_division=0),
+                'macro_precision': precision_score(targets,
+                                         probabilities > 0.5,
+                                         average='macro',
+                                         zero_division=0),
+                'macro_recall': recall_score(targets,
+                                         probabilities > 0.5,
+                                         average='macro',
+                                         zero_division=0),
+                'macro_f1': f1_score(targets,
+                                         probabilities > 0.5,
+                                         average='macro',
+                                         zero_division=0),
                 'roc_auc': roc_auc_score(targets, probabilities)
                 if len(np.unique(targets)) == 2 else float('nan'),
             }
             rows.append({
                 'model': model_name,
                 'subject': subject,
+                'protocol': args.protocol,
+                'label': args.label,
+                'seed': args.seed,
+                'weight_domain':
+                args.weight_domain if use_dann else '',
                 **metrics,
             })
             summary = ' '.join(f'{key}={value:.4f}'
@@ -333,10 +362,16 @@ def main():
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    metric_names = ['accuracy', 'precision', 'recall', 'f1', 'roc_auc']
+    metric_names = [
+        'accuracy', 'macro_precision', 'macro_recall', 'macro_f1', 'roc_auc'
+    ]
     with output.open('w', newline='') as handle:
         writer = csv.DictWriter(
-            handle, fieldnames=['model', 'subject', *metric_names])
+            handle,
+            fieldnames=[
+                'model', 'subject', 'protocol', 'label', 'seed',
+                'weight_domain', *metric_names
+            ])
         writer.writeheader()
         writer.writerows(rows)
 

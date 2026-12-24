@@ -12,9 +12,9 @@ EEG emotion models often degrade on unseen subjects because of inter-subject var
 - **Switches:** `use_attention`, `use_dann`; disabling DANN sets `domain_classifier = None`
 - **Ablations:** `eegnet`, `eegnet_attention`, `eegnet_dann`, `proposed`
 - **Baselines:** `EEGNet`, `DeepConvNet`, `Conformer`, `GRU`, `LSTM`, `Vanilla Transformer`, `CCNN`
-- **Evaluation:** Leave-One-Subject-Out (LOSO) with accuracy, precision, recall, F1, and ROC-AUC in `eval_loso.py`
+- **Evaluation:** Leave-One-Subject-Out (LOSO) with accuracy, macro precision, macro recall, macro F1, and ROC-AUC in `eval_loso.py`
 
-The DANN variants use the held-out subject's data as an unlabeled target domain (transductive setup); `--weight-domain` controls the adversarial loss weight.
+`--protocol strict` never uses the held-out subject in training (skipping DANN models); `--protocol transductive` gives DANN variants its unlabeled EEG as target data, with `--weight-domain` controlling the adversarial loss weight (`0` keeps target BatchNorm exposure without adversarial gradients).
 
 ## Dashboard
 
@@ -60,7 +60,7 @@ The proposed model adds 2,340 parameters over EEGNet (1,744 -> 4,084) while keep
 DEAP data is not included in this repository. Download it from `https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html` and arrange it as `data_preprocessed_python/s01.dat` ... `s32.dat`.
 
 ```bash
-python eval_loso.py --data-path ./data_preprocessed_python --output ./loso_results.csv
+python eval_loso.py --data-path ./data_preprocessed_python --protocol transductive --output ./loso_results.csv
 ```
 
 Synthetic smoke tests of the pipeline completed end-to-end, but their chance-level accuracies are not meaningful; real DEAP results are pending the dataset.
