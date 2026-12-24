@@ -186,14 +186,18 @@ def efficiency_tab(wide, dark):
 
 def method_tab(dark):
     node_border = PINK if dark else BLUE
+    node_fill = '#1A1529' if dark else '#FFFFFF'
     font_color = DARK_TEXT if dark else LIGHT_TEXT
+    edge_color = TEAL if dark else BLUE
     st.graphviz_chart(f'''digraph {{ rankdir=LR;
-        node [shape=box, color="{node_border}", fontcolor="{font_color}",
-        fontname="Didot"];
+        node [shape=box, style=filled, fillcolor="{node_fill}",
+        color="{node_border}", fontcolor="{font_color}",
+        fontname="Didot", penwidth=1.5];
+        edge [color="{edge_color}", fontcolor="{font_color}", penwidth=1.5];
         "EEG window\\n32 x 128" -> "EEGNet\\n4 steps x 16"
         -> "Temporal\\nattention" -> "Emotion\\nclassifier";
         "Temporal\\nattention" -> "Domain classifier\\n(gradient reversal)"
-        [color="{TEAL}", fontcolor="{font_color}", style=dashed]; }}''')
+        [style=dashed]; }}''')
     st.markdown('''
 **Strict:** the held-out subject is never used in training. DANN models are
 not run.
@@ -230,6 +234,13 @@ def main():
         model_tab(dark)
     with method:
         method_tab(dark)
+    st.markdown(
+        '<div class="na-footer">Built by '
+        '<a href="https://github.com/anoushkapant" target="_blank">'
+        'Anoushka Pant</a> &middot; '
+        '<a href="https://github.com/anoushkapant/NeuroAffect-Dashboard" '
+        'target="_blank">GitHub repository</a></div>',
+        unsafe_allow_html=True)
 
 
 main()

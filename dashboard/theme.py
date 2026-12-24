@@ -5,9 +5,10 @@ import streamlit as st
 PINK, TEAL, BLUE = '#FFD8FF', '#2EC4B6', '#4361EE'
 DARK_BLUE = '#8B9BFF'
 FONT = 'Didot, "Bodoni MT", "Times New Roman", serif'
-LIGHT_TEXT, DARK_TEXT = '#2B2440', '#FFFFFF'
-LIGHT_MUTED, DARK_MUTED = '#5F556F', '#D0C6E0'
-LIGHT_GRID, DARK_GRID = '#F1E0F7', '#3B3352'
+LIGHT_TEXT, DARK_TEXT = '#1A1426', '#FFFFFF'
+LIGHT_MUTED, DARK_MUTED = '#4A3F5C', '#D0C6E0'
+LIGHT_GRID, DARK_GRID = '#E2CCF0', '#3B3352'
+LIGHT_BORDER, DARK_BORDER = '#D9A6E6', '#4A4163'
 CSS = Template(f'''
 <style>
 *:not([data-testid="stIconMaterial"]):not(.katex):not(.katex *) {{
@@ -78,14 +79,28 @@ button[kind="primary"] {{
     border-color: $border !important;
 }}
 hr {{ border-color: $border !important; }}
+.na-footer {{
+    margin-top: 2.5rem;
+    padding: 1rem 0 0.5rem;
+    border-top: 1px solid $border !important;
+    text-align: center;
+    color: $muted !important;
+    font-size: 0.9rem;
+}}
+.na-footer a {{
+    color: $accent !important;
+    text-decoration: none;
+    font-weight: 600;
+}}
+.na-footer a:hover {{ text-decoration: underline; }}
 </style>
 ''')
 LIGHT_CSS = CSS.substitute(bg='#FFF9FF', sidebar='#FFF0FF', card='#FFFFFF',
-                           border=PINK, text=LIGHT_TEXT, muted=LIGHT_MUTED,
-                           active=BLUE, accent=BLUE)
+                           border=LIGHT_BORDER, text=LIGHT_TEXT,
+                           muted=LIGHT_MUTED, active=BLUE, accent=BLUE)
 DARK_CSS = CSS.substitute(bg='#0D0A16', sidebar='#141020', card='#1A1529',
-                          border='#4A4163', text=DARK_TEXT, muted=DARK_MUTED,
-                          active=PINK, accent=TEAL)
+                          border=DARK_BORDER, text=DARK_TEXT,
+                          muted=DARK_MUTED, active=PINK, accent=TEAL)
 
 
 def apply(dark=True):
