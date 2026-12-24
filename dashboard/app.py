@@ -185,15 +185,18 @@ def efficiency_tab(wide, dark):
 
 
 def method_tab(dark):
+    bg = '#0D0A16' if dark else '#FFF9FF'
+    node_fill = '#2A2140' if dark else '#FFFFFF'
     node_border = PINK if dark else BLUE
-    node_fill = '#1A1529' if dark else '#FFFFFF'
-    font_color = DARK_TEXT if dark else LIGHT_TEXT
+    font_color = '#FFFFFF' if dark else '#1A1426'
     edge_color = TEAL if dark else BLUE
-    st.graphviz_chart(f'''digraph {{ rankdir=LR;
+    st.graphviz_chart(f'''digraph {{
+        bgcolor="{bg}"; rankdir=LR; pad=0.2; nodesep=0.35; ranksep=0.6;
         node [shape=box, style=filled, fillcolor="{node_fill}",
         color="{node_border}", fontcolor="{font_color}",
-        fontname="Didot", penwidth=1.5];
-        edge [color="{edge_color}", fontcolor="{font_color}", penwidth=1.5];
+        fontname="Didot", fontsize=13, penwidth=2, margin="0.18,0.12"];
+        edge [color="{edge_color}", fontcolor="{font_color}",
+        penwidth=2, arrowsize=0.9];
         "EEG window\\n32 x 128" -> "EEGNet\\n4 steps x 16"
         -> "Temporal\\nattention" -> "Emotion\\nclassifier";
         "Temporal\\nattention" -> "Domain classifier\\n(gradient reversal)"
