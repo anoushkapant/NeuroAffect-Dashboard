@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-
-from theme import BLUE, DARK_BLUE, DARK_GRID, DARK_TEXT, FONT, LIGHT_GRID, LIGHT_TEXT, PINK, TEAL, style
+from theme import (BLUE, DARK_BLUE, DARK_GRID, DARK_TEXT, FONT, LIGHT_GRID,
+                   LIGHT_TEXT, PINK, TEAL, style)
 
 
 def slope_and_heatmap(data, dark=True):
@@ -50,7 +50,7 @@ def slope_and_heatmap(data, dark=True):
         z=ordered.values, x=ordered.columns,
         y=[str(s) for s in ordered.index], colorscale='Viridis',
         colorbar=dict(title=dict(text=metric, font=dict(family=FONT,
-                                                       color=text)))))
+                                                        color=text)))))
     style(heat, max(360, 18 * len(ordered)), dark)
     heat.update_layout(margin=dict(t=10),
                        xaxis=dict(gridcolor=grid, tickfont=dict(color=text)),
