@@ -12,7 +12,7 @@ import torch
 from scipy import signal
 
 from signals import BANDS, BASE, CHANNELS, FS, topomap
-from theme import BLUE, PINK, style
+from theme import BLUE, DARK_BLUE, PINK, style
 
 ROOT = Path(__file__).parent.parent
 
@@ -103,8 +103,9 @@ def attention_weights(model, x):
     return weights.mean((0, 1)).numpy()
 
 
-def bar(x, y, title, dark=False):
-    fig = go.Figure(go.Bar(x=x, y=y, marker_color=BLUE,
+def bar(x, y, title, dark=True):
+    fig = go.Figure(go.Bar(x=x, y=y,
+                           marker_color=DARK_BLUE if dark else BLUE,
                            marker_line_color=PINK if dark else BLUE,
                            marker_line_width=1))
     style(fig, 300, dark)
@@ -112,7 +113,7 @@ def bar(x, y, title, dark=False):
     return fig
 
 
-def model_tab(dark=False):
+def model_tab(dark=True):
     upload = st.file_uploader('Checkpoint from eval_loso.py --save-dir',
                               type='pt')
     folder = st.text_input('DEAP folder', key='model_folder')
@@ -140,7 +141,7 @@ def model_tab(dark=False):
     st.write(f'True class: {"high" if truth else "low"}. Windows predicted '
              f'correctly: {np.mean((p > 0.5) == truth):.0%}.')
     fig = go.Figure(go.Scatter(x=np.arange(len(p)), y=p,
-                               line=dict(color=BLUE)))
+                               line=dict(color=DARK_BLUE if dark else BLUE)))
     fig.add_hline(y=0.5, line_dash='dot', line_color=PINK)
     style(fig, 300, dark)
     fig.update_layout(margin=dict(t=10), yaxis_range=[0, 1],

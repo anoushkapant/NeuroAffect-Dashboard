@@ -3,13 +3,20 @@ from string import Template
 import streamlit as st
 
 PINK, TEAL, BLUE = '#FFD8FF', '#2EC4B6', '#4361EE'
+DARK_BLUE = '#8B9BFF'
 FONT = 'Didot, "Bodoni MT", "Times New Roman", serif'
-LIGHT_TEXT, DARK_TEXT = '#2B2440', '#F3ECF8'
-LIGHT_MUTED, DARK_MUTED = '#7B6F8E', '#B8ACD0'
-LIGHT_GRID, DARK_GRID = '#F1E0F7', '#3A3450'
+LIGHT_TEXT, DARK_TEXT = '#2B2440', '#FFFFFF'
+LIGHT_MUTED, DARK_MUTED = '#5F556F', '#D0C6E0'
+LIGHT_GRID, DARK_GRID = '#F1E0F7', '#3B3352'
 CSS = Template(f'''
 <style>
-* {{ font-family: {FONT} !important; }}
+*:not([data-testid="stIconMaterial"]):not(.katex):not(.katex *) {{
+    font-family: {FONT} !important;
+}}
+[data-testid="stIconMaterial"] {{
+    font-family: "Material Symbols Rounded" !important;
+    font-feature-settings: 'liga' !important;
+}}
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
 [data-testid="stToolbar"], [data-testid="stDecoration"] {{
     background: $bg !important;
@@ -55,8 +62,8 @@ button[kind="secondary"], [data-testid="stDownloadButton"] button,
 }}
 button[kind="primary"] {{
     background: {BLUE} !important;
-    color: {PINK} !important;
-    border: 1px solid {BLUE} !important;
+    color: #FFF0FF !important;
+    border: 1px solid {PINK} !important;
 }}
 [data-testid="stFileUploaderDropzone"] * {{ color: $muted !important; }}
 [data-testid="stTabs"] button[role="tab"] {{ color: $muted !important; }}
@@ -64,7 +71,7 @@ button[kind="primary"] {{
     color: $active !important;
     border-color: {TEAL} !important;
 }}
-[data-testid="stMetricValue"] {{ color: {BLUE} !important; }}
+[data-testid="stMetricValue"] {{ color: $accent !important; }}
 [data-testid="stAlert"] {{
     background: $card !important;
     color: $text !important;
@@ -75,17 +82,17 @@ hr {{ border-color: $border !important; }}
 ''')
 LIGHT_CSS = CSS.substitute(bg='#FFF9FF', sidebar='#FFF0FF', card='#FFFFFF',
                            border=PINK, text=LIGHT_TEXT, muted=LIGHT_MUTED,
-                           active=BLUE)
-DARK_CSS = CSS.substitute(bg='#141020', sidebar='#1A152B', card='#1F1933',
-                          border='#3A3450', text=DARK_TEXT, muted=DARK_MUTED,
-                          active=PINK)
+                           active=BLUE, accent=BLUE)
+DARK_CSS = CSS.substitute(bg='#0D0A16', sidebar='#141020', card='#1A1529',
+                          border='#4A4163', text=DARK_TEXT, muted=DARK_MUTED,
+                          active=PINK, accent=TEAL)
 
 
-def apply(dark=False):
+def apply(dark=True):
     st.markdown(DARK_CSS if dark else LIGHT_CSS, unsafe_allow_html=True)
 
 
-def style(fig, height, dark=False):
+def style(fig, height, dark=True):
     text = DARK_TEXT if dark else LIGHT_TEXT
     grid = DARK_GRID if dark else LIGHT_GRID
     fig.update_layout(height=height, showlegend=False,
@@ -93,7 +100,7 @@ def style(fig, height, dark=False):
                       paper_bgcolor='rgba(0,0,0,0)',
                       plot_bgcolor='rgba(0,0,0,0)',
                       font=dict(family=FONT, color=text),
-                      hoverlabel=dict(bgcolor='#1F1933' if dark else '#FFFFFF',
+                      hoverlabel=dict(bgcolor='#241D38' if dark else '#FFFFFF',
                                       font=dict(family=FONT, color=text)))
     fig.update_xaxes(gridcolor=grid, zerolinecolor=grid)
     fig.update_yaxes(gridcolor=grid, zerolinecolor=grid)

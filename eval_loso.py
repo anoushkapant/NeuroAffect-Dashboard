@@ -287,6 +287,11 @@ def main():
     datasets = {}
     splitters = {}
     rows = []
+    predictions = Path(args.output).with_name(
+        Path(args.output).stem + '_predictions.csv')
+    predictions.parent.mkdir(parents=True, exist_ok=True)
+    predictions.write_text(
+        'model,subject,protocol,label,seed,weight_domain,prob,target\n')
     device = torch.device(args.device)
 
     for model_name in args.models:
@@ -341,6 +346,12 @@ def main():
             _, accuracy, (probabilities, targets) = run_epoch(
                 model, test_loader, model_name, device, criterion,
                 collect=True)
+            weight = args.weight_domain if use_dann else ''
+            with predictions.open('a') as handle:
+                for prob, target in zip(probabilities, targets):
+                    handle.write(f'{model_name},{subject},{args.protocol},'
+                                 f'{args.label},{args.seed},{weight},'
+                                 f'{float(prob):.6f},{int(target)}\n')
             metrics = {
                 'accuracy': accuracy_score(targets, probabilities > 0.5),
                 'macro_precision': precision_score(targets,

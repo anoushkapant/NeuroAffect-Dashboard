@@ -9,7 +9,7 @@ import streamlit as st
 from scipy import signal
 from scipy.interpolate import RBFInterpolator
 
-from theme import BLUE, DARK_TEXT, FONT, LIGHT_TEXT, PINK, TEAL, style
+from theme import BLUE, DARK_BLUE, DARK_TEXT, FONT, LIGHT_TEXT, PINK, TEAL, style
 
 FS, BASE = 128, 3 * 128
 CHANNELS = ('Fp1 AF3 F3 F7 FC5 FC1 C3 T7 CP5 CP1 P3 P7 PO3 O1 Oz Pz Fp2 AF4 '
@@ -49,7 +49,7 @@ def change_db(trial, band, width):
     return 10 * np.log10(band_power(parts, band) / base[:, None]).T
 
 
-def topomap(values, width, unit='dB', dark=False):
+def topomap(values, width, unit='dB', dark=True):
     xyz = positions()
     xy = flatten(xyz)
     r = np.linalg.norm(xy, axis=1).max() * 1.05
@@ -92,7 +92,7 @@ def topomap(values, width, unit='dB', dark=False):
     return fig
 
 
-def scalp_3d(values, dark=False):
+def scalp_3d(values, dark=True):
     xyz = positions()
     u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 60),
                        np.linspace(0, np.arccos(xyz[:, 2].min()), 30))
@@ -115,7 +115,7 @@ def scalp_3d(values, dark=False):
     return fig
 
 
-def spectrogram(x, dark=False):
+def spectrogram(x, dark=True):
     f, t, p = signal.spectrogram(x, FS, nperseg=2 * FS, noverlap=FS)
     base = signal.welch(x[:BASE], FS, nperseg=2 * FS)[1]
     keep = (f >= 4) & (f <= 45)
@@ -132,10 +132,11 @@ def spectrogram(x, dark=False):
     return fig
 
 
-def spectrum(x, dark=False):
+def spectrum(x, dark=True):
     fig = go.Figure()
     for (name, part), color in zip((('Baseline', x[:BASE]),
-                                    ('Video', x[BASE:])), (BLUE, TEAL)):
+                                    ('Video', x[BASE:])),
+                                   (DARK_BLUE if dark else BLUE, TEAL)):
         f, p = signal.welch(part, FS, nperseg=2 * FS)
         keep = (f >= 4) & (f <= 45)
         fig.add_scatter(x=f[keep], y=10 * np.log10(p[keep]), name=name,
@@ -164,7 +165,7 @@ def demo_trials():
     return x
 
 
-def signals_tab(dark=False):
+def signals_tab(dark=True):
     folder = st.text_input('Folder with DEAP s01.dat to s32.dat')
     files = sorted(Path(folder).glob('s[0-9][0-9].dat')) if folder else []
     if files:

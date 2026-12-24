@@ -20,7 +20,7 @@ EEG emotion models often degrade on unseen subjects because of inter-subject var
 
 `dashboard/app.py` is a five-tab Streamlit app with a Didot/serif theme, the `#FFD8FF` / `#2EC4B6` / `#4361EE` palette, and a sidebar dark-mode toggle:
 
-- **Results** - upload `eval_loso.py` CSVs; per-subject strip plots, summary with 95% CIs, paired Wilcoxon/Holm comparisons, CSV download
+- **Results** - upload `eval_loso.py` CSVs; per-subject strip plots, summary with 95% CIs, paired Wilcoxon/Holm comparisons, before/after slope and difficulty heatmap, confidence reliability/ECE from `*_predictions.csv`, CSV download
 - **Efficiency** - cost charts from `dashboard/benchmarks.json`, optionally scored by selected results
 - **Signals** - DEAP sensor-level topomaps, 3D scalp, spectrogram, and spectrum; includes a clearly labelled synthetic test signal
 - **Model analysis** - upload a checkpoint from `--save-dir`; prediction trace, electrode saliency, band-removal effect, temporal attention
@@ -65,7 +65,7 @@ python eval_loso.py --data-path ./data_preprocessed_python --protocol transducti
   --output ./loso_results.csv --save-dir ./checkpoints
 ```
 
-The evaluator subtracts the 3 s pre-video baseline and can save `proposed`, `eegnet_attention`, and `eegnet_dann` checkpoints for the dashboard's Model analysis tab.
+The evaluator subtracts the 3 s pre-video baseline, writes per-window `loso_results_predictions.csv` for the dashboard's reliability chart, and can save `proposed`, `eegnet_attention`, and `eegnet_dann` checkpoints for the Model analysis tab.
 
 Synthetic smoke tests of the pipeline completed end-to-end, but their chance-level accuracies are not meaningful; real DEAP results are pending the dataset.
 
@@ -84,6 +84,7 @@ All 6 model tests pass, covering forward shape, ablation switches, domain predic
 - `eval_loso.py` - LOSO evaluator, baselines, ablations, metric export
 - `dashboard/app.py` - Streamlit dashboard entry point
 - `dashboard/theme.py` - palette, Didot typography, dark/light CSS, Plotly styling
+- `dashboard/charts.py` - slope/difficulty charts and confidence reliability
 - `dashboard/signals.py` - DEAP sensor-level signal views
 - `dashboard/model_view.py` - checkpoint analysis (saliency, bands, attention)
 - `dashboard/benchmarks.json` - synthetic CPU benchmark measurements

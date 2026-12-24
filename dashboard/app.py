@@ -7,9 +7,10 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import stats
 
+from charts import reliability, slope_and_heatmap
 from model_view import model_tab
 from signals import signals_tab
-from theme import BLUE, DARK_TEXT, LIGHT_TEXT, PINK, TEAL, apply, style
+from theme import BLUE, DARK_BLUE, DARK_TEXT, LIGHT_TEXT, PINK, TEAL, apply, style
 
 HERE = Path(__file__).parent
 NAMES = {'eegnet': 'EEGNet', 'deepconvnet': 'DeepConvNet',
@@ -44,11 +45,12 @@ def read_results(files):
     return unique
 
 
-def palette_color(model):
-    return BLUE if model.split(' (')[0] in OURS else TEAL
+def palette_color(model, dark=True):
+    ours = DARK_BLUE if dark else BLUE
+    return ours if model.split(' (')[0] in OURS else TEAL
 
 
-def strip_plot(wide, title, dark=False):
+def strip_plot(wide, title, dark=True):
     order = wide.mean().sort_values().index
     fig = go.Figure()
     for model in order:
@@ -56,8 +58,8 @@ def strip_plot(wide, title, dark=False):
         fig.add_box(x=values, name=model, boxpoints='all', pointpos=0,
                     jitter=0.5, fillcolor='rgba(0,0,0,0)',
                     line=dict(color='rgba(0,0,0,0)'),
-                    marker=dict(color=palette_color(model), size=6,
-                                opacity=0.65),
+                    marker=dict(color=palette_color(model, dark), size=6,
+                                opacity=0.75),
                     text=values.index, hoveron='points')
         fig.add_scatter(x=[values.mean()], y=[model], mode='markers',
                         marker=dict(symbol='line-ns-open', size=22,
@@ -161,7 +163,7 @@ def efficiency_tab(wide, dark):
         fig = go.Figure(go.Scatter(
             x=plot[column], y=plot['score'], text=plot['model'],
             mode='markers+text', textposition='top center',
-            marker=dict(size=11, color=[palette_color(m)
+            marker=dict(size=11, color=[palette_color(m, dark)
                                        for m in plot['model']])))
         fig.update_yaxes(title='Mean of selected metric')
         fig.update_xaxes(title=x_name, type='log')
@@ -170,7 +172,7 @@ def efficiency_tab(wide, dark):
         plot = bench.sort_values(column, ascending=False)
         fig = go.Figure(go.Bar(
             x=plot[column], y=plot['model'], orientation='h',
-            marker_color=[palette_color(m) for m in plot['model']]))
+            marker_color=[palette_color(m, dark) for m in plot['model']]))
         fig.update_xaxes(title=f'{x_name}, log scale', type='log')
         st.plotly_chart(style(fig, 360, dark), width='stretch')
     show(bench[['model', 'params', 'gflops', 'ms_per_batch']].rename(
@@ -183,7 +185,7 @@ def efficiency_tab(wide, dark):
 
 
 def method_tab(dark):
-    node_border = '#3A3450' if dark else PINK
+    node_border = PINK if dark else BLUE
     font_color = DARK_TEXT if dark else LIGHT_TEXT
     st.graphviz_chart(f'''digraph {{ rankdir=LR;
         node [shape=box, color="{node_border}", fontcolor="{font_color}",
@@ -205,7 +207,7 @@ without adversarial training.''')
 
 def main():
     st.set_page_config(page_title='NeuroAffect', layout='wide')
-    dark = st.sidebar.toggle('Dark mode', value=False, key='dark_mode')
+    dark = st.sidebar.toggle('Dark mode', value=True, key='dark_mode')
     apply(dark)
     st.title('NeuroAffect')
     st.write('Cross-subject EEG emotion recognition on DEAP, evaluated one '
@@ -217,6 +219,9 @@ def main():
         ['Results', 'Efficiency', 'Signals', 'Model analysis', 'Method'])
     with results:
         wide = results_tab(data, dark)
+        if data is not None:
+            slope_and_heatmap(data, dark)
+        reliability(dark)
     with efficiency:
         efficiency_tab(wide, dark)
     with signals:
