@@ -355,17 +355,17 @@ def main():
             metrics = {
                 'accuracy': accuracy_score(targets, probabilities > 0.5),
                 'macro_precision': precision_score(targets,
-                                         probabilities > 0.5,
-                                         average='macro',
-                                         zero_division=0),
+                                                   probabilities > 0.5,
+                                                   average='macro',
+                                                   zero_division=0),
                 'macro_recall': recall_score(targets,
-                                         probabilities > 0.5,
-                                         average='macro',
-                                         zero_division=0),
+                                             probabilities > 0.5,
+                                             average='macro',
+                                             zero_division=0),
                 'macro_f1': f1_score(targets,
-                                         probabilities > 0.5,
-                                         average='macro',
-                                         zero_division=0),
+                                     probabilities > 0.5,
+                                     average='macro',
+                                     zero_division=0),
                 'roc_auc': roc_auc_score(targets, probabilities)
                 if len(np.unique(targets)) == 2 else float('nan'),
             }
@@ -400,7 +400,7 @@ def main():
 
     print('\nLOSO results (mean +/- std)')
     header = f'{"model":20s} ' + ' '.join(f'{name:>18s}'
-                                           for name in metric_names)
+                                          for name in metric_names)
     print(header)
     for model_name in args.models:
         model_rows = [row for row in rows if row['model'] == model_name]
@@ -410,7 +410,7 @@ def main():
                               dtype=float)
             cells.append(f'{np.nanmean(values):.4f}+/-{np.nanstd(values):.4f}')
         print(f'{model_name:20s} ' + ' '.join(f'{cell:>18s}'
-                                               for cell in cells))
+                                              for cell in cells))
 
 
 if __name__ == '__main__':

@@ -164,7 +164,7 @@ def efficiency_tab(wide, dark):
             x=plot[column], y=plot['score'], text=plot['model'],
             mode='markers+text', textposition='top center',
             marker=dict(size=11, color=[palette_color(m, dark)
-                                       for m in plot['model']])))
+                                        for m in plot['model']])))
         fig.update_yaxes(title='Mean of selected metric')
         fig.update_xaxes(title=x_name, type='log')
         st.plotly_chart(style(fig, 420, dark), width='stretch')
