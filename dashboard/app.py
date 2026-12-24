@@ -267,7 +267,7 @@ def profile_figure(frame, selected_model):
         line=dict(color=AMBER, width=2, dash='dash'),
     ))
     figure.update_polars(radialaxis=dict(range=[0, 1], visible=True,
-                                        tickvals=[0, 0.5, 1]))
+                                         tickvals=[0, 0.5, 1]))
     figure.update_layout(polar=dict(bgcolor='white'), height=360)
     figure.update_layout(
         font=dict(family='Arial, sans-serif', size=12, color=INK),
@@ -324,7 +324,8 @@ def frontier_figure(frame):
 
 def waterfall_figure(frame):
     baseline = frame[frame['model'] == 'EEGNet']['params'].iloc[0]
-    proposed = frame[frame['model'] == 'EEGNet-Attention-DANN']['params'].iloc[0]
+    proposed = frame[frame['model'] ==
+                     'EEGNet-Attention-DANN']['params'].iloc[0]
     figure = go.Figure(go.Waterfall(
         measure=['absolute', 'relative', 'total'],
         x=['EEGNet', 'Attention + domain head', 'EEGNet-Attention-DANN'],
@@ -457,7 +458,8 @@ def comparison_page(frame):
     fastest = frame.loc[frame['ms_per_batch'].idxmin()]
     smallest = frame.loc[frame['params'].idxmin()]
     baseline = frame[frame['model'] == 'EEGNet']['params'].iloc[0]
-    proposed = frame[frame['model'] == 'EEGNet-Attention-DANN']['params'].iloc[0]
+    proposed = frame[frame['model'] ==
+                     'EEGNet-Attention-DANN']['params'].iloc[0]
 
     hero('Model Comparison',
          'Decision view of cost, latency and efficiency across the '
