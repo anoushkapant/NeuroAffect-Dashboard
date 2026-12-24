@@ -5,12 +5,12 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from scipy import stats
-
 from charts import reliability, slope_and_heatmap
 from model_view import model_tab
+from scipy import stats
 from signals import signals_tab
-from theme import BLUE, DARK_BLUE, DARK_TEXT, LIGHT_TEXT, PINK, TEAL, apply, style
+from theme import (BLUE, DARK_BLUE, DARK_TEXT, LIGHT_TEXT, PINK, TEAL, apply,
+                   style)
 
 HERE = Path(__file__).parent
 NAMES = {'eegnet': 'EEGNet', 'deepconvnet': 'DeepConvNet',
